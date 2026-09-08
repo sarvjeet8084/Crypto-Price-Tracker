@@ -12,16 +12,15 @@ import requests
 import winsound
 from datetime import datetime
 
-# ----------------------------
-# Streamlit Page Configuration
-# ----------------------------
-st.set_page_config(page_title="Crypto Tracker Pro", page_icon="💰", layout="wide")
-st.title("💰 **Crypto Tracker Pro — Real-Time & AI Insights**")
 
-# ----------------------------
+# Streamlit Page 
+
+st.set_page_config(page_title="Crypto Tracker Pro", page_icon=" ", layout="wide")
+st.title(" **Crypto Tracker Pro — Real-Time & AI Insights**")
+
 # Sidebar Controls
-# ----------------------------
-st.sidebar.header("⚙️ Controls")
+
+st.sidebar.header(" Controls")
 
 symbols = st.sidebar.multiselect(
     "Select Cryptocurrencies",
@@ -33,24 +32,20 @@ currency = st.sidebar.selectbox("Display Currency", ["USD", "INR"])
 conversion_rate = 83.1 if currency == "INR" else 1
 
 alert_price = st.sidebar.number_input("Set BTC Alert Price", min_value=0.0, value=70000.0)
-enable_sound = st.sidebar.checkbox("🔔 Enable Sound Alerts", value=False)
-log_data = st.sidebar.checkbox("💾 Save Data to CSV", value=False)
-auto_refresh = st.sidebar.checkbox("♻️ Auto Refresh", value=True)
+enable_sound = st.sidebar.checkbox(" Enable Sound Alerts", value=False)
+log_data = st.sidebar.checkbox(" Save Data to CSV", value=False)
+auto_refresh = st.sidebar.checkbox(" Auto Refresh", value=True)
 refresh_interval = st.sidebar.slider("Refresh Interval (seconds)", 1, 10, 2)
 
 # Portfolio section
-st.sidebar.header("💼 Portfolio")
+st.sidebar.header("Portfolio")
 portfolio = {s: st.sidebar.number_input(f"{s} Holdings", min_value=0.0, value=0.0) for s in symbols}
 
 # Shared data containers
 crypto_data = {s: {"price": 0.0, "change": 0.0, "high": 0.0, "low": 0.0, "vol": 0.0, "updated": ""} for s in symbols}
 price_history = {s: deque(maxlen=200) for s in symbols}
 time_history = {s: deque(maxlen=200) for s in symbols}
-data_log = []
-
-# ---------------------------
-# Async WebSocket Tracker
-# ---------------------------
+data_log = []
 async def track_crypto(symbol):
     url = f"wss://stream.binance.com:9443/ws/{symbol.lower()}@ticker"
     async with websockets.connect(url) as ws:
@@ -76,11 +71,8 @@ def run_async_loop(loop, symbol):
 # Start threads
 for sym in symbols:
     loop = asyncio.new_event_loop()
-    threading.Thread(target=run_async_loop, args=(loop, sym), daemon=True).start()
-
-# ---------------------------
-# Helper Functions
-# ---------------------------
+    threading.Thread(target=run_async_loop, 
+# Helper Functions
 def get_historical_data(symbol, interval="1h", limit=24):
     """Fetch past price data for trend chart"""
     url = f"https://api.binance.com/api/v3/klines?symbol={symbol}&interval={interval}&limit={limit}"
@@ -105,24 +97,21 @@ def get_market_news():
 def buy_sell_signal(prices):
     """Simple AI-based trend detection"""
     if len(prices) < 5:
-        return "⚪ Neutral"
+        return " Neutral"
     if prices[-1] > prices[-3] > prices[-5]:
-        return "🟢 Buy"
+        return "Buy"
     elif prices[-1] < prices[-3] < prices[-5]:
-        return "🔴 Sell"
+        return " Sell"
     else:
-        return "⚪ Neutral"
-
-# ---------------------------
-# Streamlit Live Dashboard
-# ---------------------------
+        return " Neutral"
+# Streamlit Live Dashboard
 chart_area = st.container()
 alert_placeholder = st.empty()
 download_placeholder = st.empty()
 
 while True:
     portfolio_value = 0
-    st.subheader("📈 Live Crypto Dashboard")
+    st.subheader(" Live Crypto Dashboard")
 
     for symbol in symbols:
         data = crypto_data[symbol]
@@ -134,7 +123,7 @@ while True:
         updated = data["updated"]
 
         if price > 0:
-            st.markdown(f"### 🪙 {symbol}")
+            st.markdown(f"###  {symbol}")
             col1, col2, col3, col4, col5, col6 = st.columns(6)
             col1.metric("Price", f"{currency} {price:,.2f}")
             col2.metric("24h Change", f"{change:+.2f}%")
@@ -162,7 +151,7 @@ while True:
 
             # Alert
             if symbol == "BTCUSDT" and price >= alert_price:
-                alert_placeholder.warning(f"🚨 ALERT: {symbol} crossed {currency} {alert_price:,.2f}!")
+                alert_placeholder.warning(f"ALERT: {symbol} crossed {currency} {alert_price:,.2f}!")
                 if enable_sound:
                     winsound.Beep(1500, 500)
 
@@ -181,10 +170,10 @@ while True:
                 })
 
     # Portfolio Summary
-    st.success(f"💼 Total Portfolio Value: {currency} {portfolio_value:,.2f}")
+    st.success(f" Total Portfolio Value: {currency} {portfolio_value:,.2f}")
 
     # Historical Trend (BTC)
-    st.markdown("#### ⏳ 7-Day BTC Price Trend")
+    st.markdown("#### 7-Day BTC Price Trend")
     hist_df = get_historical_data("BTCUSDT", "1h", 168)
     fig2 = go.Figure()
     fig2.add_trace(go.Scatter(x=hist_df["time"], y=hist_df["close"], mode="lines", name="BTC"))
@@ -192,7 +181,7 @@ while True:
     st.plotly_chart(fig2, use_container_width=True)
 
     # News Feed
-    st.markdown("#### 📰 Latest Crypto News")
+    st.markdown("#### Latest Crypto News")
     for n in get_market_news():
         st.markdown(f"- [{n['title']}]({n['link']})")
 
@@ -203,10 +192,10 @@ while True:
         data_log.clear()
 
         csv = df.to_csv(index=False).encode("utf-8")
-        download_placeholder.download_button("⬇️ Download Live Data CSV", csv, "crypto_data.csv", "text/csv")
+        download_placeholder.download_button(" Download Live Data CSV", csv, "crypto_data.csv", "text/csv")
 
     if not auto_refresh:
-        st.info("⏸ Auto-refresh disabled.")
+        st.info(" Auto-refresh disabled.")
         break
 
     time.sleep(refresh_interval)
